@@ -1,0 +1,103 @@
+
+class Book:
+    """Represents a book in the catalogue."""
+    def __init__(self, book_id, title, author, quantity=1):
+        self.book_id = book_id
+        self.title = title
+        self.author = author
+        self.quantity = quantity
+        self.available_quantity = quantity
+
+    def __str__(self):
+        return f"'{self.title}' by {self.author} (ID: {self.book_id}, Available: {self.available_quantity}/{self.quantity})"
+
+    def is_available(self):
+        return self.available_quantity > 0
+
+    def borrow(self):
+        if self.is_available():
+            self.available_quantity -= 1
+            return True
+        return False
+
+    def return_book(self):
+        if self.available_quantity < self.quantity:
+            self.available_quantity += 1
+            return True
+        return False
+
+class LibraryCatalogue:
+    """Manages the collection of books."""
+    def __init__(self):
+        self.books = {} # Dictionary to store books, keyed by book_id
+
+    def add_book(self, book):
+        """Adds a new book or updates quantity if it already exists."""
+        if book.book_id in self.books:
+            # Optionally update the quantity if book already exists
+            self.books[book.book_id].quantity += book.quantity
+            self.books[book.book_id].available_quantity += book.quantity
+            print(f"Updated quantity for book ID {book.book_id}")
+        else:
+            self.books[book.book_id] = book
+            print(f"Added new book: '{book.title}'")
+
+    def find_book(self, book_id):
+        """Finds a book by its ID."""
+        return self.books.get(book_id, None)
+
+    def list_books(self):
+        """Lists all books in the catalogue."""
+        if not self.books:
+            print("The library catalogue is currently empty.")
+        else:
+            print("--- Library Catalogue ---")
+            for book in self.books.values():
+                print(book)
+            print("-------------------------")
+
+    def borrow_book_item(self, book_id):
+        """Handles the borrowing process for a book item."""
+        book = self.find_book(book_id)
+        if book and book.borrow():
+            print(f"Successfully borrowed '{book.title}'.")
+        elif book:
+            print(f"Sorry, '{book.title}' is currently unavailable.")
+        else:
+            print(f"Error: Book with ID {book_id} not found.")
+
+    def return_book_item(self, book_id):
+        """Handles the return process for a book item."""
+        book = self.find_book(book_id)
+        if book and book.return_book():
+            print(f"Successfully returned '{book.title}'.")
+        elif book:
+            print(f"Error: All copies of '{book.title}' are already in the library.")
+        else:
+            print(f"Error: Book with ID {book_id} not found.")
+
+# 1. Initialize the catalogue
+catalogue = LibraryCatalogue()
+
+# 2. Add some books
+book1 = Book(book_id=1, title="The Hitchhiker's Guide to the Galaxy", author="Douglas Adams", quantity=3)
+book2 = Book(book_id=2, title="1984", author="George Orwell", quantity=2)
+catalogue.add_book(book1)
+catalogue.add_book(book2)
+
+# 3. List all books
+catalogue.list_books()
+
+# 4. Borrow a book
+catalogue.borrow_book_item(book_id=1)
+catalogue.borrow_book_item(book_id=1)
+catalogue.borrow_book_item(book_id=2)
+
+# 5. List books again to see availability change
+catalogue.list_books()
+
+# 6. Return a book
+catalogue.return_book_item(book_id=1)
+
+# 7. List books one last time
+catalogue.list_books()
